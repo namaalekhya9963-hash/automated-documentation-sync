@@ -171,6 +171,12 @@ Local repository-text and common-pattern secret checks passed. This is evidence 
 - Scan repository changes for credentials using an approved external or repository secret scanner.
 - Confirm CI and merge evidence before acceptance of AC-05.
 
+## Pull Request Delivery Evidence
+
+- PR #1 was created for KAN-2 and merged with squash merge commit `637e53a277af9d1b356f5b0d7a0b2e86c700f88b`.
+- PR #2 is the dedicated follow-up pull request intended to record and satisfy the Jira KAN-2 fixed-number acceptance criterion.
+- PR #2 merge state and merge commit remain unverified until the pull request is created and merged.
+
 ## Limitations
 
 - The regex-based secret test is heuristic, not a substitute for GitHub secret scanning.

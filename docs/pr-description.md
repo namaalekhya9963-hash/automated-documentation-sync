@@ -56,6 +56,11 @@ No external CI, Jira OAuth, GitHub secret scan, pull-request merge, or human app
 - The requirements document contains a duplicate `RSK-01` identifier that remains open.
 - No CI result or human approval is claimed.
 
+## PR Delivery Evidence
+
+- PR #1 was merged with squash merge commit `637e53a277af9d1b356f5b0d7a0b2e86c700f88b`.
+- This pull request is PR #2 and provides explicit follow-up acceptance evidence for Jira KAN-2.
+
 ## Reviewer Checklist
 
 - [ ] All seven lifecycle documents exist and are non-empty.
