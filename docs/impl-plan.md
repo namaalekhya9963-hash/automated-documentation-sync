@@ -4,6 +4,10 @@
 
 This plan implements the approved KAN-2 requirements, architecture, and design review. Jira KAN-2 remains authoritative for scope and acceptance criteria.
 
+## Status Snapshot
+
+Statuses below reflect repository evidence and the read-only validation performed on 30 November 2026. A merged PR is not evidence that CI or human review passed.
+
 ## Implementation Objectives
 
 - Add repository verification infrastructure.
@@ -21,23 +25,23 @@ This plan implements the approved KAN-2 requirements, architecture, and design r
 
 ## Task Plan
 
-| ID | Priority | Task | Dependencies | Expected Files or Components | Verification Criteria |
-|---|---|---|---|---|---|
-| IP-01 | P0 | Validate repository and runtime prerequisites | None | Repository root, `.gitignore`, `docs/`, Node.js, npm, GitHub, Jira | Node.js major version is 24 or later; npm is available; Jira KAN-2 is accessible; GitHub repository access is available |
-| IP-02 | P0 | Establish Node verification structure | IP-01 | `package.json`, test directory, `.gitignore` | `npm test` is defined; test files contain no credential fixtures; environment or credential files are ignored |
-| IP-03 | P0 | Finalize requirements artifact | Approved requirements | `docs/requirements.md` | KAN-2 is referenced; requirement IDs are unique; functional, non-functional, security, acceptance, and traceability sections are complete |
-| IP-04 | P1 | Create code-review artifact | Approved architecture and design review | `docs/code-review.md` | Review scope is documented; findings include severity and file references; no unverified finding is marked fixed |
-| IP-05 | P1 | Create verification artifact | IP-02, completed verification | `docs/verification.md` | Actual commands, runtime, files checked, and results are recorded; no test is claimed passed without execution evidence |
-| IP-06 | P1 | Create pull-request artifact | All lifecycle documents and verification evidence | `docs/pr-description.md` | Contains Summary, Changes Made, Test Evidence, Known Limitations, and Reviewer Checklist |
-| IP-07 | P0 | Implement lifecycle-document tests | IP-02 | Test directory, `package.json` | Checks all seven required files for existence and meaningful content |
-| IP-08 | P1 | Implement Jira traceability tests | IP-03, IP-07 | Test directory | Verifies KAN-2 reference, Jira source-of-truth statement, acceptance mapping, and test traceability |
-| IP-09 | P1 | Implement pull-request-description tests | IP-06, IP-07 | Test directory | Verifies all five required PR headings and non-placeholder content |
-| IP-10 | P0 | Implement secret and credential detection | IP-02 | Test directory, secret scan script, `.gitignore` | No MCP credentials, Jira OAuth credentials, access tokens, refresh tokens, client secrets, or bearer values are found |
-| IP-11 | P1 | Implement Node.js runtime verification | IP-02 | Verification scripts, `docs/verification.md` | Runtime major version is 24 or later and is recorded |
-| IP-12 | P0 | Run complete repository verification | IP-03 through IP-11 | Repository, test suite, `docs/verification.md` | `npm test` completes without failures; artifact, traceability, runtime, and secret checks pass |
-| IP-13 | P1 | Conduct implementation code review | IP-12 | Changed files, `docs/code-review.md` | Findings identify affected files and severity; corrections or accepted limitations are explicit |
-| IP-14 | P1 | Create pull request | IP-12, IP-13 | GitHub pull request, `docs/pr-description.md` | Required headings are complete; test evidence matches executed commands; CI is pending or passing |
-| IP-15 | P0 | Obtain approval and merge | IP-14 | GitHub pull request, Jira evidence | CI passes; human approval is recorded; the verified KAN-2 pull request is merged |
+| ID | Priority | Task | Dependencies | Expected Files or Components | Verification Criteria | Status |
+|---|---|---|---|---|---|---|
+| IP-01 | P0 | Validate repository and runtime prerequisites | None | Repository root, `.gitignore`, `docs/`, Node.js, npm, GitHub, Jira | Node.js 24+ and npm are available; Jira KAN-2 and GitHub PR #2 are accessible | Complete |
+| IP-02 | P0 | Establish Node verification structure | IP-01 | `package.json`, test directory, `.gitignore` | `npm test` is defined; test files contain no credential fixtures; environment or credential files are ignored | Complete |
+| IP-03 | P0 | Finalize requirements artifact | IP-01 | `docs/requirements.md` | KAN-2 is referenced; requirement IDs are unique; functional, non-functional, security, acceptance, and traceability sections are complete | Complete |
+| IP-04 | P1 | Prepare code-review artifact | IP-03, approved architecture and design review | `docs/code-review.md` | Review scope and finding format are available for the implementation review | Complete; review findings remain open |
+| IP-05 | P1 | Prepare verification record before test execution | IP-02 | `docs/verification.md` | Document can record environment, commands, results, limitations, and acceptance evidence | Complete |
+| IP-06 | P1 | Prepare pull-request artifact | IP-03, IP-05 | `docs/pr-description.md` | Contains Summary, Changes Made, Test Evidence, Known Limitations, and Reviewer Checklist | Complete |
+| IP-07 | P0 | Implement lifecycle-document tests | IP-02 | `test/lifecycle.test.js` | Checks all seven required files for existence and non-empty content | Complete |
+| IP-08 | P1 | Implement Jira traceability tests | IP-03, IP-07 | `test/traceability.test.js` | Verifies KAN-2 reference, source-of-truth text, acceptance IDs, and test-case references | Complete |
+| IP-09 | P1 | Implement pull-request-description tests | IP-06, IP-07 | `test/pull-request.test.js` | Verifies all five required PR headings | Complete |
+| IP-10 | P0 | Implement local secret-pattern detection | IP-02 | `test/secret-scan.test.js`, `.gitignore` | Local heuristic test passes; comprehensive credential coverage is not implied | Partial; dedicated secret scanning is unverified |
+| IP-11 | P1 | Verify Node.js runtime requirement | IP-02 | `package.json`, `docs/verification.md` | Node.js 24+ is declared and the actual runtime used is recorded | Partial; no dedicated runtime test was found |
+| IP-12 | P0 | Run repository verification and record results | IP-03, IP-05, IP-06, IP-07 through IP-11 | Repository, test suite, `docs/verification.md` | Record actual `npm test` result and distinguish local checks from unverified external checks | Partial; local tests pass, external checks remain unverified |
+| IP-13 | P1 | Conduct implementation code review | IP-04, IP-12 | Changed files, `docs/code-review.md` | Findings identify affected files and severity; corrections or accepted limitations are explicit | Complete; findings CR-01 through CR-05 remain open |
+| IP-14 | P1 | Create pull request and record delivery evidence | IP-06, IP-12, IP-13 | GitHub PR #2, `docs/pr-description.md` | Required headings and evidence are accurate | Complete; PR #2 is merged |
+| IP-15 | P0 | Verify approval and required checks before merge | IP-14 | GitHub pull request, Jira evidence | CI passes and human approval is recorded before merge | Partial; PR is merged, but no review entries or check runs were returned |
 
 ## Dependency Order
 
@@ -49,24 +53,27 @@ flowchart LR
     IP02 --> IP11[IP-11 Node Verification]
     IP01 --> IP03[IP-03 Requirements]
     IP03 --> IP08[IP-08 Traceability Tests]
-    IP07 --> IP05[IP-05 Verification Artifact]
-    IP10 --> IP05
-    IP11 --> IP05
-    IP07 --> IP04[IP-04 Code Review Artifact]
-    IP07 --> IP06[IP-06 PR Artifact]
-    IP08 --> IP06
-    IP05 --> IP12[IP-12 Complete Verification]
+    IP03 --> IP04[IP-04 Code Review Artifact]
+    IP03 --> IP05[IP-05 Verification Record]
+    IP03 --> IP06[IP-06 PR Artifact]
+    IP05 --> IP12[IP-12 Verification and Evidence]
+    IP06 --> IP09[IP-09 PR Heading Test]
+    IP07 --> IP12
+    IP08 --> IP12
+    IP09 --> IP12
+    IP10 --> IP12
+    IP11 --> IP12
     IP04 --> IP13[IP-13 Code Review]
-    IP06 --> IP12
     IP12 --> IP13
-    IP13 --> IP14[IP-14 Pull Request]
+    IP06 --> IP14[IP-14 Pull Request]
     IP12 --> IP14
-    IP14 --> IP15[IP-15 Approval and Merge]
+    IP13 --> IP14
+    IP14 --> IP15[IP-15 Gate Verification]
 ```
 
 ## Task Execution Rules
 
-- Do not begin implementation until this plan is approved.
+- Complete any remaining implementation only after the plan and required preceding phases are approved.
 - Apply changes in dependency order.
 - Keep changes focused on KAN-2.
 - Do not claim tests pass unless executed successfully.
@@ -74,18 +81,15 @@ flowchart LR
 - Do not merge or push without explicit human approval.
 - Revalidate Jira KAN-2 before Jira-dependent implementation decisions.
 
-## Blocked Tasks
+## Pending or Blocked Evidence
 
-| Task | Blocked By | Resolution |
+| Item | Status | Evidence needed |
 |---|---|---|
-| IP-01 | Jira or OAuth unavailable | Complete Jira read access and OAuth authorization externally |
-| IP-01 | Node.js or npm unavailable | Provision Node.js 24 or later and npm |
-| IP-02 | Runtime prerequisites unresolved | Complete IP-01 |
-| IP-10 | Approved secret-scan method unavailable | Agree on a repository-local secret verification approach |
-| IP-14 | GitHub access or pull-request permissions unavailable | Restore repository and pull-request access |
-| IP-15 | Required CI checks incomplete | Keep the pull request open until checks pass |
-| IP-15 | Human approval absent | Obtain explicit human approval |
-| IP-15 | Pull-request number ambiguity remains | Identify and verify the pull request associated with KAN-2 |
+| Jira OAuth authorization, including OAuth 2.1 protocol evidence | Blocked / unverified | Obtain authoritative authorization evidence; successful MCP issue retrieval alone does not establish protocol version |
+| CI checks for PR #2 | Blocked / unverified | GitHub returned no check runs or statuses; do not claim CI passed |
+| Human review/approval for PR #2 | Blocked / unverified | GitHub returned no review entries; do not infer approval from the merge |
+| Dedicated secret scanning | Pending | Run an approved comprehensive scanner; current test is heuristic only |
+| PR #2 identity and merge state | Complete | GitHub confirms PR #2 is merged |
 
 ## Acceptance-Criteria Coverage
 
@@ -95,7 +99,7 @@ flowchart LR
 | AC-02: Verification scripts pass | IP-02, IP-07, IP-08, IP-09, IP-10, IP-11, IP-12 | Executed `npm test` completes with no failures and evidence is recorded |
 | AC-03: MCP credentials are not committed | IP-02, IP-10, IP-12, IP-14 | Secret scan passes and no credential values exist in the repository or pull request |
 | AC-04: Jira OAuth is authorized | IP-01, IP-15 | External Jira OAuth authorization is confirmed before Jira-dependent completion evidence |
-| AC-05: Pull request 2 is merged | IP-14, IP-15 | The verified KAN-2 pull request passes CI and review, receives human approval, and is merged |
+| AC-05: Pull request 2 is merged | IP-14, IP-15 | GitHub confirms PR #2 is merged; pre-merge CI and human-review evidence remain unavailable |
 
 ## Jira Test-Case Coverage
 
@@ -116,7 +120,7 @@ flowchart LR
 | Verification infrastructure is missing | Build the smallest Node/npm test structure needed for artifact checks |
 | Credentials are committed | External credential storage, `.gitignore`, and secret scan before merge |
 | Tests are reported without execution | Record exact commands and actual output in `docs/verification.md` |
-| Pull request number is ambiguous | Verify the KAN-2 pull request by repository and GitHub evidence |
+| Merge evidence could be confused with approval evidence | Record PR #2 as merged while separately recording that CI/review evidence was not returned |
 | Synchronization behavior is undefined | Do not implement trigger, conflict, or bidirectional synchronization behavior without clarification |
 | Work proceeds without approval | Stop before merge and each approval-sensitive phase |
 
@@ -130,4 +134,4 @@ flowchart LR
 6. Complete code review.
 7. Prepare pull-request evidence.
 8. Obtain CI and human approval.
-9. Merge the verified pull request.
+9. Merge only after required checks and human approval are verified.
