@@ -1,0 +1,12 @@
+{
+  "name": "automated-documentation-sync",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Agentic SDLC lifecycle artifact verification",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
