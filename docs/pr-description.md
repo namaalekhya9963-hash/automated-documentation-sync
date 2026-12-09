@@ -1,96 +1,61 @@
-# Pull Request
+# Pull Request Description - KAN-2
 
 ## Summary
 
-Records the delivery evidence for Jira KAN-2, “Implement Agentic SDLC automated documentation sync.” The repository lifecycle artifacts and verification suite are present; this pull request does not implement a runtime synchronization service.
-
-PR #2 is closed and merged. The available GitHub data did not include review entries or check runs, so merge status must not be interpreted as evidence that those gates passed.
+This change implements a Node.js documentation synchronization script that imports available Jira and GitHub source snapshots into managed documentation sections while preserving unrelated document content. It adds tests for successful synchronization, no-change runs, conflicts, source failures, invalid input, and secret-like values, and updates the lifecycle materials to describe the KAN-2 workflow and its verification limits.
 
 ## Changes Made
 
-- Updated `docs/pr-description.md` and `docs/verification.md` with current KAN-2 delivery evidence.
-- Preserved the lifecycle documents and repository verification artifacts created earlier in the project.
-- Recorded PR #2 as merged without claiming unverified review or CI results.
+- `.github/agents/architect.agent.md` — defines the Architect role, requirements-driven architecture output, security constraints, and human approval gate.
+- `.github/agents/requirements.agent.md` — defines Jira KAN-2 as the source of truth and the Requirements role's analysis and output.
+- `.github/agents/reviewer.agent.md` — defines a structured correctness, security, error-handling, coverage, maintainability, and documentation review.
+- `docs/architecture.md` — documents the architecture, components, technology choices, data flow, security, and integration boundaries.
+- `docs/design-review.md` — records design findings, decisions, risks, requirement coverage, and open verification gaps.
+- `docs/impl-plan.md` — records the dependency-ordered KAN-2 implementation and verification tasks and their status.
+- `docs/pr-description.md` — records this PR's required summary, file-level changes, changelog, test evidence, limitations, and reviewer checklist.
+- `docs/requirements.md` — captures KAN-2 functional, non-functional, security, acceptance, and test traceability requirements.
+- `docs/verification.md` — records verification scope, test evidence, and external checks that remain unverified.
+- `scripts/sync-docs.js` — adds the synchronization workflow, including source validation, managed-section updates, conflict and error reporting, and rejection of secret-like values.
+- `test/sync-docs.test.js` — adds behavior tests for updates, no-change runs, conflicts, failures, missing targets, invalid data, and secret-like values.
 
-**Changelog:** Updated the KAN-2 pull-request and verification evidence to reflect the verified PR #2 merge and current validation limits.
+## Changelog
+
+- Added the documentation synchronization script and focused tests, and aligned the KAN-2 lifecycle documentation with the implementation, current verification evidence, and known external approval gaps.
 
 ## Test Evidence
 
-Executed locally:
+Executed locally on Node.js v24.18.1 and npm 11.16.0:
 
-- `node --version` -> `v24.18.1`
-- `npm --version` -> `11.16.0`
-- `npm test` -> 11 passed, 0 failed
-- `npm ls --all` -> empty dependency tree
-- `git diff --check` -> no whitespace errors
+```text
+> npm test
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+```
 
-The test suite verifies:
-
-- all seven lifecycle documents exist and are non-empty;
-- the requirements document references KAN-2 and Jira as the source of truth;
-- acceptance and test-case identifiers are represented;
-- all five required PR headings are present;
-- common plaintext MCP/Jira credential patterns are absent from scanned repository text.
-
-The latest local run passed with 11 tests and no failures. GitHub reports PR #2 merged at `2026-11-30T14:41:48Z`. GitHub returned no review entries or check runs, and its combined status was pending with no statuses. OAuth 2.1 authorization and dedicated secret scanning are not verified.
-
-## PR Delivery Evidence
-
-- Pull request: [#2](https://github.com/namaalekhya9963-hash/automated-documentation-sync/pull/2)
-- GitHub state: closed and merged at `2026-11-30T14:41:48Z`
-- Reviews returned: none
-- Check runs returned: none
-- Combined status: pending; no statuses returned
-
-The merge is verified. The available evidence does not establish that CI passed or human review/approval occurred before merge.
+`git diff --check` completed with no whitespace errors. The test run covers lifecycle document checks, PR headings, local secret-pattern checks, traceability, and documentation synchronization behavior.
 
 ## Known Limitations
 
-- The local secret-pattern scan is heuristic and is not a substitute for an approved GitHub or external secret scanner.
-- Jira OAuth 2.1 authorization was not verified; successful Jira MCP access does not prove the protocol version.
-- No dedicated secret scanner was run.
-- No Jira or GitHub API integration is implemented.
-- The synchronization trigger, direction, conflict handling, and automated synchronization mechanism remain outside confirmed scope.
-- The code review has open findings CR-01 through CR-07; CR-08 is recorded as an accepted limitation.
-- GitHub returned no PR #2 check runs or review entries; CI success and human approval are not claimed.
+- Jira OAuth authorization, including OAuth 2.1 protocol evidence, was not verified; successful issue retrieval through MCP does not prove authorization details.
+- No approved dedicated secret-scanning result is available. The repository test is heuristic and is not comprehensive.
+- No configured CI workflow or current CI result was verified.
+- Human review and approval have not been recorded for this proposed PR.
+- The source material does not define a separate synchronization trigger, complete bidirectional synchronization, or automated conflict resolution; those behaviors are not claimed here.
 
 ## Reviewer Checklist
 
-- [x] All seven lifecycle documents exist and are non-empty.
-- [x] `npm test` passes with no failures in the latest recorded run.
-- [x] The recorded local test evidence matches an executed command.
-- [x] Local secret-pattern verification passes.
-- [ ] A dedicated approved secret scan is completed before merge.
-- [x] KAN-2 requirements and acceptance criteria are traceable.
-- [ ] Jira OAuth authorization is confirmed externally if required.
-- [x] The KAN-2 pull request number is verified as PR #2.
-- [ ] Required CI checks pass.
-- [ ] Human review and approval are recorded.
-- [ ] No credential or secret is present in the pull request.
-- [x] PR #2 is merged.
-- [ ] Evidence confirms PR #2 was merged only after required checks and human approval.
-
-
-## Lifecycle Document Verification
-
-**Test:** TC-KAN-2-01 — Lifecycle documents exist
-
-**Verification method:** PowerShell `Test-Path` and file-size checks.
-
-**Result:** PASS
-
-All seven required lifecycle documents were verified to exist and contain content.
-
-| File | Result |
-|---|---|
-| `docs/requirements.md` | PASS |
-| `docs/architecture.md` | PASS |
-| `docs/design-review.md` | PASS |
-| `docs/impl-plan.md` | PASS |
-| `docs/code-review.md` | PASS |
-| `docs/verification.md` | PASS |
-| `docs/pr-description.md` | PASS |
-
-**Overall result:** 7 of 7 documents passed.
-
-**Date:** 30 November 2026
+- [ ] Confirm the implementation and managed-section behavior match approved KAN-2 requirements.
+- [ ] Review all 11 changed files and confirm the documented file-level reasons match the diff.
+- [ ] Run `npm test` on Node.js 24 or later and confirm all 22 tests pass.
+- [ ] Confirm `git diff --check` reports no whitespace errors.
+- [ ] Run the approved dedicated secret scanner and review its result; do not treat the heuristic test as comprehensive.
+- [ ] Confirm no credentials or secrets are present in the diff, PR text, or logs.
+- [ ] Confirm Jira OAuth authorization externally if required by AC-04.
+- [ ] Confirm required CI checks pass.
+- [ ] Record human review and approval before merge.
+- [ ] Verify the final PR description and changelog accurately reflect the merged diff.
