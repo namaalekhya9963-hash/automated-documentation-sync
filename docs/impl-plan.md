@@ -8,6 +8,8 @@ This plan implements the approved KAN-2 requirements, architecture, and design r
 
 Statuses below reflect repository evidence and the read-only validation performed on 30 November 2026. A merged PR is not evidence that CI or human review passed.
 
+IP-16 tracks the later Orchestrator enhancement separately from the original KAN-2 delivery plan; it does not change the evidence or status of the original acceptance criteria.
+
 ## Implementation Objectives
 
 - Add repository verification infrastructure.
@@ -42,6 +44,7 @@ Statuses below reflect repository evidence and the read-only validation performe
 | IP-13 | P1 | Conduct implementation code review | IP-04, IP-12 | Changed files, `docs/code-review.md` | Findings identify affected files and severity; corrections or accepted limitations are explicit | Complete; findings CR-01 through CR-05 remain open |
 | IP-14 | P1 | Create pull request and record delivery evidence | IP-06, IP-12, IP-13 | GitHub PR #2, `docs/pr-description.md` | Required headings and evidence are accurate | Complete; PR #2 is merged |
 | IP-15 | P0 | Verify approval and required checks before merge | IP-14 | GitHub pull request, Jira evidence | CI passes and human approval is recorded before merge | Partial; PR is merged, but no review entries or check runs were returned |
+| IP-16 | P1 | Add an Orchestrator custom agent and instruction-contract tests | IP-02, IP-03 | `.github/agents/orchestrator.agent.md`, `test/orchestrator-agent.test.js`, `docs/architecture.md`, `docs/verification.md` | Routes only to existing specialists; preserves approval and sync rules; records blocked stages; `npm test` passes | Complete |
 
 ## Dependency Order
 
@@ -69,6 +72,8 @@ flowchart LR
     IP12 --> IP14
     IP13 --> IP14
     IP14 --> IP15[IP-15 Gate Verification]
+    IP02 --> IP16[IP-16 Orchestrator Agent]
+    IP03 --> IP16
 ```
 
 ## Task Execution Rules
@@ -121,7 +126,7 @@ flowchart LR
 | Credentials are committed | External credential storage, `.gitignore`, and secret scan before merge |
 | Tests are reported without execution | Record exact commands and actual output in `docs/verification.md` |
 | Merge evidence could be confused with approval evidence | Record PR #2 as merged while separately recording that CI/review evidence was not returned |
-| Synchronization behavior is undefined | Do not implement trigger, conflict, or bidirectional synchronization behavior without clarification |
+| Live synchronization behavior is undefined | Preserve the existing JSON-input snapshot script; do not infer live triggers, fetching, bidirectional sync, or automated conflict resolution |
 | Work proceeds without approval | Stop before merge and each approval-sensitive phase |
 
 ## Delivery Sequence

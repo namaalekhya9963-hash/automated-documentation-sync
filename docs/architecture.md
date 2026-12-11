@@ -8,7 +8,7 @@ This architecture is derived from the approved Jira story KAN-2 and [docs/requir
 
 The project uses a **document-centric, human-governed workflow orchestrated with GitHub Copilot Agent Mode**. Jira KAN-2 is the requirements source; the repository stores lifecycle artifacts and Node.js verification; GitHub provides version control and pull-request review and merge facilities.
 
-This is not a deployed synchronization application. The repository contains no Jira or GitHub API client, source-validation service, CI workflow, application service, database, scheduler, or webhook. The synchronization trigger, direction, and conflict behavior remain unspecified.
+This is not a deployed synchronization application. The repository contains no Jira or GitHub API client, source-validation service, CI workflow, application service, database, scheduler, or webhook. A local script synchronizes supplied Jira and GitHub snapshots into managed document sections; it does not fetch source data. Live synchronization triggers and bidirectional behavior remain unspecified.
 
 ```mermaid
 flowchart LR
@@ -16,20 +16,31 @@ flowchart LR
     Jira[(Jira KAN-2)]
     Source[Source Check Process Step]
     Copilot[GitHub Copilot Agent Mode]
+    Orchestrator[Orchestrator Agent]
+    Requirements[Requirements Agent]
+    Architect[Architect Agent]
+    Reviewer[Reviewer Agent]
     Skills[Agent Instructions and Skills]
     Repo[(Repository)]
     Docs[Lifecycle Documents]
+    Sync[Existing sync-docs.js]
     Tests[Node.js Artifact Tests]
     Security[Local Secret Pattern Test]
     CI[CI Checks Not Configured in Repository]
     PR[Pull Request]
 
-    User -->|Approve phases| Copilot
+    User -->|Select task and approve gates| Orchestrator
+    Copilot --> Orchestrator
     Jira -.->|Requirements and acceptance criteria via authorized access| Source
-    Source -.->|Human or agent review, not a repository service| Copilot
-    Copilot -->|Load role instructions| Skills
-    Copilot -->|Generate and review artifacts| Repo
+    Source -.->|Current source context| Requirements
+    Orchestrator -->|Handoff after prerequisites and approval| Requirements
+    Orchestrator -->|Handoff after prerequisites and approval| Architect
+    Orchestrator -->|Read-only review handoff| Reviewer
+    Orchestrator -->|Load role instructions| Skills
+    Orchestrator -->|Track and coordinate requested work| Repo
     Repo --> Docs
+    Orchestrator -->|Verified JSON input only| Sync
+    Sync -->|Managed snapshots| Docs
     Repo --> Tests
     Repo --> Security
     Tests -.->|When configured| CI
@@ -45,9 +56,12 @@ flowchart LR
 |---|---|---|
 | Jira KAN-2 | Supplies authoritative requirements, acceptance criteria, and Jira test cases | External source; issue retrieval through the available Atlassian MCP succeeded. No repository-owned Jira client exists; OAuth 2.1 was not verified. |
 | Source check | Confirm the current Jira source before decisions | Process expectation only; no separate Source Validation service or script was found. |
-| GitHub Copilot Agent Mode | Coordinates requirements, architecture, design, planning, implementation, verification, and PR preparation | Repository instructions and agent definitions exist; no application service implements this workflow. |
+| Orchestrator agent | Coordinates requested workflow stages, routes to existing specialists, checks prerequisites and outputs, tracks progress, and reports blockers | Present at `.github/agents/orchestrator.agent.md`; runs as a Copilot custom agent, not an autonomous service |
+| Specialist agents | Analyze requirements, design architecture, and perform read-only quality review | Present as Requirements, Architect, and Reviewer definitions under `.github/agents/`; no separate planner, validator, or synchronization agent exists |
+| GitHub Copilot Agent Mode | Hosts custom agents and supports human-directed handoffs | Repository instructions and agent definitions exist; no application service implements this workflow |
 | Agent instructions and skills | Define phase-specific behavior and repository conventions | Present under `.github/`. |
 | Repository lifecycle store | Stores the seven lifecycle documents under the repository-root `docs/` directory | Present. |
+| Documentation synchronization script | Adds supplied Jira and GitHub snapshots to managed document sections | `scripts/sync-docs.js` accepts JSON input; it does not fetch either source. It preserves surrounding content, reports created/updated/unchanged/failed outcomes, and detects managed-section conflicts. |
 | Verification component | Runs artifact checks through `npm test` | Present: `package.json` invokes Node's built-in test runner. |
 | Secret-pattern test | Checks repository text for common credential patterns | Present as a heuristic test; not a comprehensive or dedicated secret scanner. |
 | GitHub CI | Would execute configured verification before merge | No `.github/workflows/` configuration was observed; this is a planned workflow boundary, not an implemented component. |
@@ -57,6 +71,7 @@ flowchart LR
 
 - **Markdown**: The lifecycle documents are readable, reviewable, version-controlled, and suitable for GitHub and Jira traceability.
 - **GitHub Copilot Agent Mode**: It follows repository instructions and provides the requested phase-by-phase agent workflow.
+- **Copilot custom agents**: The Orchestrator coordinates the existing Requirements, Architect, and Reviewer roles with human-controlled handoffs.
 - **GitHub repository**: It provides version control and pull-request review/merge facilities. No repository CI configuration or GitHub API integration was observed.
 - **Node.js 24 or later**: It is the required runtime for Node-based verification.
 - **npm test**: It is the required project test command when a test suite is configured.
@@ -68,17 +83,16 @@ No application framework or database is selected because KAN-2 defines repositor
 ## End-to-End Data Flow
 
 1. A human or agent consults Jira KAN-2 through available authorized access; the repository does not implement a Jira client or source-validation service.
-2. Copilot reads the applicable agent and skill files.
-3. Requirements are captured in `docs/requirements.md`.
-4. The human approver confirms the requirements phase.
-5. Architecture decisions are recorded in `docs/architecture.md`.
-6. Design review, implementation planning, implementation, code review, and verification proceed in dependency order.
-7. Verification records actual commands and outcomes in `docs/verification.md`.
-8. The existing local secret-pattern test checks supported repository text; it is heuristic and does not replace dedicated scanning.
-9. Pull-request evidence is prepared in `docs/pr-description.md`.
-10. Required CI checks, repository review, and human approval must complete before merge. No CI workflow configuration was observed; the PR #2 review/check evidence is recorded in [docs/verification.md](verification.md).
+2. The human selects the task and starting point. The Orchestrator reads applicable agent and skill instructions, checks prerequisites, and tracks stages in the current workflow.
+3. Requirements work is handed to Requirements; after human approval, architecture work is handed to Architect. The Orchestrator checks design-review and implementation-plan artifacts because no specialist is assigned to those documents.
+4. When explicitly requested and verified source data is available, the Orchestrator may use `scripts/sync-docs.js` with JSON input to update managed snapshots. The script does not retrieve Jira or GitHub data.
+5. The Orchestrator validates requested artifacts, then routes a read-only quality review to Reviewer when applicable. It does not treat review findings as approval.
+6. Verification records actual commands and outcomes in `docs/verification.md`; the Orchestrator reports blocked or failed stages and the next required action.
+7. The existing local secret-pattern test checks supported repository text; this is heuristic and does not replace dedicated scanning.
+8. Pull-request evidence is prepared in `docs/pr-description.md`.
+9. Required CI checks, repository review, and human approval must complete before merge. No CI workflow configuration was observed; the PR #2 review/check evidence is recorded in [docs/verification.md](verification.md).
 
-Jira remains the source of truth. The repository stores lifecycle evidence. No automated synchronization behavior is implemented or specified.
+Jira remains the requirements source of truth. The repository stores lifecycle evidence and supports local, input-driven snapshot synchronization only; it has no live-source integration.
 
 ## Integrations and Dependencies
 
@@ -87,6 +101,7 @@ Jira remains the source of truth. The repository stores lifecycle evidence. No a
 | Jira KAN-2 | Source of requirements and acceptance criteria | Read access succeeded through MCP during validation; repository-owned Jira integration is absent |
 | Jira OAuth | Required by AC-04 | Authorization protocol/version is not established by successful issue retrieval; OAuth 2.1 remains unverified |
 | Source review | Confirms current KAN-2 information for decisions | A documented workflow step, not a separate implemented component |
+| `scripts/sync-docs.js` | Updates managed requirements and verification snapshots from supplied source data | Local JSON-input script; no Jira/GitHub fetch, scheduler, or bidirectional synchronization is implemented |
 | GitHub repository | Stores version-controlled artifacts and pull-request evidence | Repository and PR #2 exist; no repository-owned GitHub API client was observed |
 | GitHub CI | Executes automated verification when configured | No CI workflow was observed; PR #2 returned no check runs |
 | Secret scanning | Detects credential exposure before merge | Local heuristic pattern test exists; dedicated secret scanning remains unverified |
@@ -123,7 +138,7 @@ Jira remains the source of truth. The repository stores lifecycle evidence. No a
 
 - KAN-2 scope is limited to repository lifecycle artifacts and the required verification and pull-request workflow unless Jira clarifies synchronization behavior.
 - Follow the repository's SDLC order and obtain required human approvals; do not treat documented process steps as implemented services.
-- The architecture must not introduce unsupported synchronization behavior.
+- Preserve the local JSON-input snapshot synchronization in `scripts/sync-docs.js`; do not infer live fetching, scheduling, bidirectional sync, or automated conflict resolution.
 - The synchronization trigger, automation mechanism, conflict reporting, and pull-request-number interpretation remain open in [docs/requirements.md](requirements.md).
 
 ## Traceability and Maintainability
@@ -140,7 +155,7 @@ Jira remains the source of truth. The repository stores lifecycle evidence. No a
 | Decision | Rationale |
 |---|---|
 | Use a document-centric workflow | KAN-2 explicitly requires lifecycle Markdown artifacts |
-| Use agent orchestration rather than an application service | Jira KAN-2 defines an Agentic SDLC process, not a runtime application |
+| Coordinate the workflow with a Copilot Orchestrator custom agent | The repository defines role-based SDLC work; no autonomous application service is required |
 | Keep Jira authoritative | Repository instructions define Jira KAN-2 as the source of truth |
 | Keep credentials external | Repository instructions prohibit committed secrets and credentials |
 | Require human review and approval where specified | Repository instructions require approval for sensitive changes and before merge; do not infer approval evidence |
