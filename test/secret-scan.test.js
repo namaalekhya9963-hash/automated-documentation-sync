@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
@@ -21,14 +22,18 @@ const secretPatterns = [
   /(?:mcp|jira).{0,40}(?:api[_-]?key|token|secret)\s*[:=]\s*[^\s,"'}]+/i,
 ];
 
-function walk(directory) {
-  const entries = fs.readdirSync(directory, { withFileTypes: true });
+function walk(directory, readDirectory = fs.readdirSync) {
+  const entries = readDirectory(directory, { withFileTypes: true });
   const files = [];
 
   for (const entry of entries) {
+    if (entry.isSymbolicLink()) {
+      continue;
+    }
+
     if (entry.isDirectory()) {
       if (!excludedDirectories.has(entry.name)) {
-        files.push(...walk(path.join(directory, entry.name)));
+        files.push(...walk(path.join(directory, entry.name), readDirectory));
       }
       continue;
     }
@@ -42,19 +47,78 @@ function walk(directory) {
   return files;
 }
 
-test("repository text contains no common MCP or Jira credential patterns", () => {
+function scanRepository(
+  root,
+  readFile = (filePath) => fs.readFileSync(filePath, "utf8"),
+  readDirectory = fs.readdirSync,
+) {
   const findings = [];
+  const readFailures = [];
 
-  for (const filePath of walk(repositoryRoot)) {
-    const content = fs.readFileSync(filePath, "utf8");
+  for (const filePath of walk(root, readDirectory)) {
+    let content;
+    try {
+      content = readFile(filePath);
+    } catch (error) {
+      readFailures.push({
+        file: path.relative(root, filePath),
+        code: error && typeof error.code === "string" ? error.code : "READ_FAILED",
+      });
+      continue;
+    }
 
     for (const pattern of secretPatterns) {
       if (pattern.test(content)) {
-        findings.push(path.relative(repositoryRoot, filePath));
+        findings.push(path.relative(root, filePath));
         break;
       }
     }
   }
 
+  return { findings, readFailures };
+}
+
+test("repository text contains no common MCP or Jira credential patterns", () => {
+  const { findings, readFailures } = scanRepository(repositoryRoot);
+  const readFailureSummary = readFailures
+    .map(({ file, code }) => `${file} (${code})`)
+    .join(", ");
+
+  assert.deepEqual(readFailures, [], `Unable to read repository text files: ${readFailureSummary}`);
   assert.deepEqual(findings, [], `Potential secrets found in: ${findings.join(", ")}`);
+});
+
+test("repository secret scan ignores symbolic-link entries", () => {
+  const symlinkEntry = {
+    name: "linked.md",
+    isSymbolicLink: () => true,
+    isDirectory: () => false,
+  };
+  const result = scanRepository(
+    repositoryRoot,
+    () => assert.fail("Symbolic link target must not be read"),
+    () => [symlinkEntry],
+  );
+
+  assert.deepEqual(result, { findings: [], readFailures: [] });
+});
+
+test("repository secret scan reports per-file read failures", (t) => {
+  const repository = fs.mkdtempSync(path.join(os.tmpdir(), "secret-scan-read-error-test-"));
+  const unreadableFile = path.join(repository, "unreadable.md");
+  fs.writeFileSync(unreadableFile, "ordinary text", "utf8");
+  t.after(() => fs.rmSync(repository, { recursive: true, force: true }));
+
+  const result = scanRepository(repository, (filePath) => {
+    if (filePath === unreadableFile) {
+      const error = new Error("Permission denied");
+      error.code = "EACCES";
+      throw error;
+    }
+    return fs.readFileSync(filePath, "utf8");
+  });
+
+  assert.deepEqual(result.readFailures, [
+    { file: "unreadable.md", code: "EACCES" },
+  ]);
 });
